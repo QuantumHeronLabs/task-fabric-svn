@@ -3,14 +3,14 @@
 A local-first control plane for working with coding agents. One registry
 describes your projects. A status daemon observes them and handles the desktop side, while a
 separate durable task fabric dispatches bounded work to contained agent
-harnesses — with honest failure semantics and fail-closed spend control
-throughout.
+harnesses — with honest failure semantics and fail-closed inference request controls.
 
 Built in Rust (5 crates) and Python as systemd user services for an
 Omarchy (Arch + Hyprland) desktop. It runs on the author's workstation,
 and the installer assumes Omarchy (see docs/INSTALL.md).
 
 See it run: [docs/demo-transcript.md](docs/demo-transcript.md) — captured `status --json` and task lifecycle output.
+Reproduce six inference-proxy controls locally: [governed-inference proof](docs/proxy-proof.md).
 
 ## What it does
 
@@ -84,20 +84,20 @@ asks something is never treated as done. If one marker appears more than
 once, the last occurrence is used. A denied approval ends
 the task terminally; the worker never retries a denied action on its own.
 
-### 2. Fail-closed spend control
+### 2. Fail-closed inference request controls
 
 Every dispatched task gets its own inference proxy (`systemd` template unit,
 one instance per task). The proxy:
 
 - strips whatever credentials the sandbox presents and replaces them with the
-  deployment's own key — the contained worker can never exfiltrate or abuse
-  provider credentials;
+  deployment's own key — this path does not expose that key to the worker;
 - signs each request with an HMAC attestation so the upstream router can
   verify the claim came from this proxy;
 - enforces the owner-approved contract at runtime: pinned model (anything
   else is rejected as `task_proxy_model_mismatch`), `max_requests`, and
   `max_request_bytes` — a runaway agent hits
-  `task inference request limit reached`, not your wallet;
+  `task inference request limit reached`. These are request limits,
+  not a monetary budget;
 - **refuses to start without its secrets** — no credentials, no proxy, no
   task. Refusal is terminal and machine-readable, never silently retried on
   another model.
@@ -127,7 +127,7 @@ Declared actions are argument arrays and never pass through a shell.
           └────────── durable work ───────┘
 ```
 
-The fabric owns intent, task identity, durable state, authority, spending,
+The fabric owns intent, task identity, durable state, authority, request limits,
 human gates, receipts, and lifecycle. The harness owns execution. Models and
 harnesses commoditize fast; the durable layer above them is the part that
 compounds.

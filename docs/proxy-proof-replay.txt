@@ -1,0 +1,13 @@
+repo: clean detached checkout
+head: abb3355f0444691bc67fe47643a652ab3c41002b
+python: 3.14.8
+
+[PASS] fail_closed_no_secret: rc=2 stderr='proxy refusing to start: TASK_FABRIC_SVN_PROXY_HMAC_SECRET is not set'
+[PASS] contract_handshake: GET /_task-fabric-svn/contract matched manifest
+[PASS] model_pinning: http=400 error=task_proxy_model_mismatch upstream_calls=0
+[PASS] identity_strip_and_attest: http=200 auth_replaced=True consumer=synthetic-buyer-proof hmac_valid=True metadata={'keep': 'yes'}
+[PASS] max_request_bytes: http=413 error=task_proxy_body_too_large upstream_calls=1
+[PASS] max_requests: http=429 error=task_proxy_limit_exceeded upstream_calls=1
+
+summary: 6/6 checks passed in 1.129s
+scope_note: does NOT test USD dollar budgets (max_cost_usd), per-token accounting, or unknown-price rejection (separate Governor service).

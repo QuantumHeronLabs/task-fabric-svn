@@ -30,3 +30,6 @@ jobs:
       # above, but hosted runners restrict user namespaces).
       - name: Run Python tests
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+
+      - name: Reproduce inference proxy proof
+        run: python3 -I -B scripts/repro_proxy_proof.py --repo .
